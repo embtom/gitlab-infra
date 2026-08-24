@@ -9,7 +9,7 @@ gitlab_service_volume_recreate: false
 gitlab_service_base_dir: /srv/gitlab
 gitlab_service_config_dir: "{{ gitlab_service_base_dir }}/config"
 gitlab_service_logs_dir: "{{ gitlab_service_base_dir }}/logs"
-gitlab_service_data_dir: "{{ gitlab_service_base_dir }}/data"
+gitlab_service_data_dir: /mnt/data_gitlab/data
 gitlab_service_tls_dir: "{{ gitlab_service_config_dir }}/ssl"
 gitlab_service_tls_certificate: "{{ gitlab_service_tls_dir }}/{{ gitlab_service_tls_certificate_name }}-fullchain.crt"
 gitlab_service_tls_private_key: "{{ gitlab_service_tls_dir }}/{{ gitlab_service_tls_certificate_name }}.key"
