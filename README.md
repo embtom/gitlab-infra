@@ -220,8 +220,9 @@ is available at the configured external host on port `8081` by default. The
 container registry is enabled by default at `https://<external-host>:5050`.
 
 The role manages separate host directories for GitLab configuration, logs, and
-persistent data. By default these are `/var/lib/gitlab/config`,
-`/var/lib/gitlab/logs`, and `/var/lib/gitlab/data`; override
+persistent data below `gitlab_service_base_dir` (default `/srv/gitlab`). By
+default these are `/srv/gitlab/config`, `/srv/gitlab/logs`, and
+`/srv/gitlab/data`; override
 `gitlab_service_config_dir`, `gitlab_service_logs_dir`, or
 `gitlab_service_data_dir` in inventory to place them on different filesystems.
 
@@ -257,7 +258,7 @@ Private CA keys remain on the control machine.
 GitLab's controller-side artifacts use the name `<hostname>-gitlab`, for
 example `jupiter-gitlab.key` and `jupiter-gitlab-fullchain.crt`. During GitLab
 deployment, the managed host receives the key and full certificate chain in
-`/var/lib/gitlab/config/ssl/` by default:
+`/srv/gitlab/config/ssl/` by default:
 
 ```text
 <hostname>-gitlab.key            # GitLab server private key
@@ -265,7 +266,7 @@ deployment, the managed host receives the key and full certificate chain in
 ```
 
 When the runner role is deployed, it also receives the root CA certificate at
-`/var/lib/gitlab-runner/config/certs/root-ca.crt`. Override these locations
+`/srv/gitlab-runner/config/certs/root-ca.crt`. Override these locations
 with the corresponding `pki_*`, `gitlab_service_*`, or `gitlab_runner_*`
 variables.
 

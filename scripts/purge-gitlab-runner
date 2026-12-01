@@ -9,8 +9,8 @@ fi
 
 gitlab_runner_user="${1:-gitlab-runner}"
 service_name="${2:-gitlab-runner.service}"
-runner_config_dir="${3:-/var/lib/gitlab-runner/config}"
-runner_builds_dir="${4:-/var/lib/gitlab-runner/builds}"
+runner_config_dir="${3:-/srv/gitlab-runner/config}"
+runner_builds_dir="${4:-/srv/gitlab-runner/builds}"
 
 if ! id "$gitlab_runner_user" >/dev/null 2>&1; then
   echo "ERROR: User '$gitlab_runner_user' does not exist." >&2

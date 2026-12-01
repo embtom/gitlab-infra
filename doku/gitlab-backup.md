@@ -2,7 +2,7 @@
 
 This deployment runs GitLab in a rootless Podman container named `gitlab`.
 GitLab backup archives created in the container at `/var/opt/gitlab/backups`
-are stored on the host at `/mnt/data_gitlab/data/backups`.
+are stored on the host at `/srv/gitlab/data/backups`.
 
 Run the commands as the host user that owns and runs the GitLab Podman service
 (normally `gitlab`), not as `root`.
@@ -17,7 +17,7 @@ systemd-run --user --unit gitlab-backup --collect \
 ```
 
 The command creates a timestamped `*_gitlab_backup.tar` archive in
-`/mnt/data_gitlab/data/backups`. Copy that archive to independent storage.
+`/srv/gitlab/data/backups`. Copy that archive to independent storage.
 
 A GitLab application backup includes GitLab data such as the database,
 repositories, uploads, artifacts, LFS objects, packages, pages, and CI secure
@@ -25,9 +25,9 @@ files. It does not include the instance configuration, TLS material, or
 secrets. Back up these host directories separately:
 
 ```text
-/var/lib/gitlab/config
-/var/lib/gitlab/logs
-/mnt/data_gitlab/data
+/srv/gitlab/config
+/srv/gitlab/logs
+/srv/gitlab/data
 ```
 
 The configuration directory is particularly important: its `gitlab-secrets.json`
@@ -39,9 +39,9 @@ Restore only to the same GitLab version that created the backup. For example,
 a backup from `19.2.1` must be restored while the container image is also
 `19.2.1`.
 
-1. Copy the backup archive into `/mnt/data_gitlab/data/backups/` on the target
+1. Copy the backup archive into `/srv/gitlab/data/backups/` on the target
 	 host. The archive must be readable by the GitLab service user.
-2. Restore `/var/lib/gitlab/config`, including `gitlab-secrets.json`, from the
+2. Restore `/srv/gitlab/config`, including `gitlab-secrets.json`, from the
 	 same backup set before starting the restore.
 3. Confirm the application is not in use. The restore replaces the GitLab
 	 database and stored data.

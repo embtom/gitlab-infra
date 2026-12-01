@@ -2,7 +2,7 @@
 
 Command:
 ```bash
-sudo rsync -aHAXxv --numeric-ids --progress /mnt/data_gitlab/data/ /mnt/data_gitlab/data_backup/
+sudo rsync -aHAXxv --numeric-ids --progress /srv/gitlab/data/ /mnt/data_gitlab/data_backup/
 ```
 
 Since GitLab is a complex system utilizing dedicated system users (`git`), databases, and specific Linux permissions, these flags are strictly necessary to ensure your backup remains consistent and functional.

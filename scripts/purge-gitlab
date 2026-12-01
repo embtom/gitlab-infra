@@ -10,9 +10,9 @@ fi
 
 gitlab_service_user="${1:-gitlab}"
 SERVICE_NAME="${2:-gitlab.service}"
-GITLAB_CONFIG_DIR="${3:-/var/lib/gitlab/config}"
-GITLAB_LOGS_DIR="${4:-/var/lib/gitlab/logs}"
-GITLAB_DATA_DIR="${5:-/var/lib/gitlab/data}"
+GITLAB_CONFIG_DIR="${3:-/srv/gitlab/config}"
+GITLAB_LOGS_DIR="${4:-/srv/gitlab/logs}"
+GITLAB_DATA_DIR="${5:-/srv/gitlab/data}"
 
 #
 # Verify that the user exists.
