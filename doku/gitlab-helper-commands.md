@@ -141,6 +141,41 @@ puts "Deleted runner 16"
 '
 ```
 
+### If the runner token cannot be decrypted
+
+If deletion fails with `OpenSSL::Cipher::CipherError` while decrypting the
+runner token, the database may not match the GitLab secrets file. Prefer
+recovering the original matching secrets: other encrypted data may also be
+unreadable. See [GitLab's backup troubleshooting guide](https://docs.gitlab.com/administration/backup_restore/troubleshooting_backup_gitlab/#when-the-secrets-file-is-lost).
+
+To reset unreadable runner tokens before retrying deletion, first ensure you
+have a current, restorable database backup. This invalidates affected runner
+tokens and may require those runners to be registered again.
+
+Preview the reset:
+
+```bash
+podman exec gitlab gitlab-rake gitlab:doctor:reset_encrypted_tokens VERBOSE=true MODEL_NAMES=Ci::Runner TOKEN_NAMES=token
+```
+
+Confirm the output says `DRY RUN` and review every listed runner ID. The task
+targets **all** runners with unreadable tokens, not just the runner being
+deleted. If the preview includes runners you want to keep unchanged, do not
+proceed.
+
+If resetting every listed token is acceptable, apply the reset:
+
+```bash
+podman exec gitlab gitlab-rake gitlab:doctor:reset_encrypted_tokens DRY_RUN=false VERBOSE=true MODEL_NAMES=Ci::Runner TOKEN_NAMES=token
+```
+
+If the reset succeeds, retry the deletion command above. This does not repair
+other encrypted data; check it with:
+
+```bash
+podman exec gitlab gitlab-rake gitlab:doctor:secrets
+```
+
 ## Show tables with job_id and project_id columns
 
 ```bash
