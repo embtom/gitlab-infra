@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-04
+
+### Added
+
+- Added a GitLab storage backup script, a VS Code Ansible Vault editing helper, and direnv script path configuration.
+- Documented how to troubleshoot runner deletion when encrypted tokens cannot be decrypted.
+
+### Changed
+
+- Updated GitLab CE and GitLab Runner to 19.6.2.
+- Changed the default GitLab and runner storage directories from `/var/lib` to `/srv`; existing deployments must migrate their data or override the paths.
+- Selected release-tagged runner and job images using the highest local numeric tag, and updated registered runner configurations to use the selected job image.
+
+### Removed
+
+- Removed the redundant shell deploy script in favor of `scripts/deploy.py`.
+
 ## [1.2.0] - 2026-11-21
 
 ### Changed
