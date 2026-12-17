@@ -1,0 +1,7 @@
+---
+# Opt-in migration: pass this file to every subsequent GitLab deployment.
+# Leave gitlab_external_host unchanged for the backend and registry certificate.
+gitlab_service_external_host: gitlab.tomhp.fritz.box
+gitlab_service_external_web_port: 443
+gitlab_service_registry_external_host: "{{ gitlab_external_host }}"
+gitlab_runner_gitlab_url: https://gitlab.tomhp.fritz.box

@@ -2,7 +2,12 @@
 ## To change settings, edit the template and re-run the deploy playbook;
 ## GitLab picks this up on its next `gitlab-ctl reconfigure` (container restart).
 
-external_url 'https://{{ gitlab_service_external_host }}:{{ gitlab_service_web_port }}/'
+external_url 'https://{{ gitlab_service_external_host }}{% if gitlab_service_external_web_port | int != 443 %}:{{ gitlab_service_external_web_port }}{% endif %}/'
+{% if gitlab_service_external_web_port | int != gitlab_service_web_port | int %}
+# Keep the existing HTTPS backend port when the public proxy uses port 443.
+nginx['listen_port'] = {{ gitlab_service_web_port }}
+nginx['listen_https'] = true
+{% endif %}
 gitlab_rails['nginx']['ssl_certificate'] = '{{ gitlab_service_tls_container_certificate }}'
 gitlab_rails['nginx']['ssl_certificate_key'] = '{{ gitlab_service_tls_container_private_key }}'
 # We supply our own PKI-issued cert/key, so don't let Chef manage the SSL dir.
@@ -57,7 +62,7 @@ logging['logrotate_compress'] = 'compress'
 
 # Container registry settings
 {% if gitlab_service_registry_enabled | bool %}
-registry_external_url 'https://{{ gitlab_service_external_host }}:{{ gitlab_service_registry_port }}'
+registry_external_url 'https://{{ gitlab_service_registry_external_host }}:{{ gitlab_service_registry_port }}'
 gitlab_rails['registry_enabled'] = true
 registry['enable'] = true
 registry['storage'] = {

@@ -137,6 +137,12 @@ For a first-time runner deployment:
 
 The deployment prompts for the runner registration token when required.
 
+For the optional Caddy proxy migration, see the rollout instructions in
+[`server_infra`](../server_infra/README.md#caddy-reverse-proxy-on-tomhp).
+Pass `--vars ansible/vars/caddy-proxy.yml` on every subsequent deployment,
+including runner deployments. This keeps the external web URL separate from
+the existing HTTPS backend and registry ports.
+
 ## Install Dependencies
 
 ```bash
