@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-20
+
+### Changed
+
+- Updated GitLab CE to 19.7.0 and GitLab Runner to 19.7.0.
+- Updated the Ansible installation script to use pipx-managed applications and install or upgrade required tools consistently.
+
+### Fixed
+
+- Configured private pipx directories in CI so lint dependencies do not use shared runner paths.
+
 ## [1.3.0] - 2026-12-04
 
 ### Added
