@@ -23,6 +23,12 @@
         .ansible_facts
         .getent_passwd[gitlab_service_user][1]
       }}
+    gitlab_service_home_dir: >-
+      {{
+        gitlab_service_user_info
+        .ansible_facts
+        .getent_passwd[gitlab_service_user][4]
+      }}
 
 - name: Check if lingering is enabled
   ansible.builtin.command: loginctl show-user {{ gitlab_service_user }} -p Linger
@@ -51,3 +57,22 @@
   ansible.builtin.file:
     path: "/home/{{ gitlab_service_user }}/.ssh"
     state: absent
+
+- name: Ensure GitLab user Podman configuration directory exists
+  ansible.builtin.file:
+    path: "{{ gitlab_service_home_dir }}/.config/containers/containers.conf.d"
+    state: directory
+    owner: "{{ gitlab_service_user }}"
+    group: "{{ gitlab_service_user_info.ansible_facts.getent_passwd[gitlab_service_user][2] }}"
+    mode: "0755"
+
+- name: Configure GitLab user rootless networking
+  ansible.builtin.copy:
+    dest: "{{ gitlab_service_home_dir }}/.config/containers/containers.conf.d/gitlab-pasta.conf"
+    content: |
+      [network]
+      default_rootless_network_cmd = "pasta"
+      pasta_options = ["--map-gw"]
+    owner: "{{ gitlab_service_user }}"
+    group: "{{ gitlab_service_user_info.ansible_facts.getent_passwd[gitlab_service_user][2] }}"
+    mode: "0644"
