@@ -21,9 +21,12 @@ gitlab_service_tls_container_private_key: >-
 gitlab_service_tls_certificate_name: "{{ gitlab_service_external_host }}-gitlab"
 
 gitlab_service_web_port: 8081
+# Public port can differ from the container listener behind a reverse proxy.
+gitlab_service_external_web_port: "{{ gitlab_service_web_port }}"
 gitlab_service_ssh_port: 2223
 gitlab_service_registry_enabled: true
 gitlab_service_registry_port: 5050
+gitlab_service_registry_external_host: "{{ gitlab_service_external_host }}"
 # Use GitLab's isolated default extension host and never fall back to the
 # GitLab origin when it is unavailable.
 gitlab_service_web_ide_single_origin_fallback_enabled: false

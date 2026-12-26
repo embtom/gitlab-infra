@@ -34,6 +34,11 @@ def parse_args() -> argparse.Namespace:
         help="Target host or IP address (default: localhost)",
     )
     parser.add_argument(
+        "--vars",
+        type=Path,
+        help="YAML or JSON file with Ansible variable overrides",
+    )
+    parser.add_argument(
         "-r",
         "--recreate",
         type=boolean,
@@ -79,6 +84,11 @@ def parse_args() -> argparse.Namespace:
     )
 
     args = parser.parse_args()
+
+    if args.vars is not None:
+        args.vars = args.vars.expanduser().resolve()
+        if not args.vars.is_file():
+            parser.error("--vars must be a readable regular file")
 
     if args.provision_user and (
         not args.provision_email or not args.provision_password
@@ -152,7 +162,8 @@ def resolve_tags(args: argparse.Namespace) -> list[str]:
 
 
 def build_command(
-    tags: list[str], limit: str, vars_file: Path, vault_file: Path
+    tags: list[str], limit: str, vars_file: Path, vault_file: Path,
+    overrides: Path | None = None,
 ) -> list[str]:
     requires_become = set(tags) != {"pki"}
 
@@ -171,6 +182,7 @@ def build_command(
         limit,
         "--tags",
         ",".join(tags),
+        *(["--extra-vars", f"@{overrides}"] if overrides else []),
         "--extra-vars",
         f"@{vars_file}",
     ]
@@ -231,7 +243,7 @@ def main() -> int:
         json.dump(extra_vars, vars_file)
 
     try:
-        command = build_command(tags, limit, vars_path, vault_file)
+        command = build_command(tags, limit, vars_path, vault_file, args.vars)
 
         try:
             return subprocess.run(

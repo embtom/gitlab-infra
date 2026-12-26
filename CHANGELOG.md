@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Updated GitLab CE to 19.7.0 and GitLab Runner to 19.7.0.
 - Updated the Ansible installation script to use pipx-managed applications and install or upgrade required tools consistently.
+- Added optional HTTPS reverse-proxy configuration to the GitLab setup wizard, with a separate direct registry endpoint.
 
 ### Fixed
 

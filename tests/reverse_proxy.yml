@@ -1,0 +1,25 @@
+---
+- name: Render GitLab configuration for reverse proxy tests
+  hosts: localhost
+  gather_facts: false
+  vars:
+    gitlab_external_host: backend.example.internal
+  roles:
+    - role: gitlab_service
+      tags: [never]
+    - role: gitlab_runner
+      tags: [never]
+  tasks:
+    - name: Render GitLab configuration
+      ansible.builtin.template:
+        src: ../ansible/roles/gitlab_service/templates/gitlab.rb.j2
+        dest: "{{ output_dir }}/gitlab.rb"
+        mode: "0600"
+      tags: [render]
+
+    - name: Resolve runner URL
+      ansible.builtin.copy:
+        content: "{{ gitlab_runner_gitlab_url }}"
+        dest: "{{ output_dir }}/runner-url"
+        mode: "0600"
+      tags: [render]

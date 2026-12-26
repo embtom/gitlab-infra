@@ -35,6 +35,11 @@ jobs:
       - name: Run linters
         run: ./scripts/ansible-lint --github-format
 
+      - name: Run Python tests
+        run: |
+          command -v ansible-playbook
+          ./scripts/test
+
       - name: Publish ansible-lint results
         uses: github/codeql-action/upload-sarif@v4
         if: >-

@@ -3,6 +3,7 @@
 
 import getpass
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -41,6 +42,17 @@ def read_setting(label: str) -> str:
     if not value:
         raise ValueError(f"{label} must not be empty.")
     return value
+
+
+def read_proxy_hostname() -> str:
+    hostname = read_setting("Public GitLab hostname (without scheme or port)")
+    labels = hostname.split(".")
+    if len(hostname) > 253 or any(
+        not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label)
+        for label in labels
+    ):
+        raise ValueError("Public GitLab hostname must be a valid DNS hostname.")
+    return hostname
 
 
 def write_file_atomically(path: Path, content: str, mode: int) -> None:
@@ -106,6 +118,17 @@ def main() -> int:
                 configuration["gitlab_service_ldap_host_address"] = "host-gateway"
             secrets["gitlab_service_ldap_bind_password"] = read_secret(
                 "GitLab LDAP bind password"
+            )
+        if confirm("Access GitLab through an existing HTTPS reverse proxy?"):
+            configuration["gitlab_service_external_host"] = read_proxy_hostname()
+            configuration["gitlab_service_external_web_port"] = 443
+            configuration["gitlab_service_registry_external_host"] = (
+                "{{ gitlab_external_host }}"
+            )
+            configuration["gitlab_runner_gitlab_url"] = (
+                "https://{{ gitlab_service_external_host }}"
+                "{% if gitlab_service_external_web_port | int != 443 %}"
+                ":{{ gitlab_service_external_web_port }}{% endif %}"
             )
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
