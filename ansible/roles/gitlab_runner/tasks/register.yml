@@ -167,5 +167,7 @@
       value: "{{ gitlab_runner_job_image_pull_policy | to_json }}"
     - key: network_mode
       value: '"{{ gitlab_runner_job_network }}"'
+    - key: dns
+      value: "{{ gitlab_runner_job_dns_servers | to_json }}"
     - key: volumes
       value: '["/cache", "{{ gitlab_runner_ca_certificate }}:{{ gitlab_runner_job_ca_certificate }}:ro"]'
