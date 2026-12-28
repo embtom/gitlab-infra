@@ -32,6 +32,8 @@ gitlab_service_registry_external_host: "{{ gitlab_service_external_host }}"
 gitlab_service_web_ide_single_origin_fallback_enabled: false
 # One of: DEBUG, INFO, WARN, ERROR, FATAL, UNKNOWN
 gitlab_service_log_level: WARN
+# Null leaves GitLab's automatic Puma worker sizing in place.
+gitlab_service_puma_workers: null
 
 # Enable login and automatic account provisioning from the central OpenLDAP
 # directory. The bind credentials must be supplied outside version control.
