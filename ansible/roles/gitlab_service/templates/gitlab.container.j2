@@ -9,6 +9,9 @@ Volume={{ gitlab_service_data_dir }}:/var/opt/gitlab
 
 PublishPort={{ gitlab_service_web_port }}:{{ gitlab_service_web_port }}
 PublishPort={{ gitlab_service_ssh_port }}:22
+{% if gitlab_service_prometheus_publish | bool %}
+PublishPort=127.0.0.1:{{ gitlab_service_prometheus_host_port }}:9090
+{% endif %}
 {% if gitlab_service_registry_enabled | bool %}
 PublishPort={{ gitlab_service_registry_port }}:{{ gitlab_service_registry_port }}
 {% endif %}

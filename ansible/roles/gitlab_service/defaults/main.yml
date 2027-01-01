@@ -32,6 +32,11 @@ gitlab_service_registry_external_host: "{{ gitlab_service_external_host }}"
 gitlab_service_web_ide_single_origin_fallback_enabled: false
 # One of: DEBUG, INFO, WARN, ERROR, FATAL, UNKNOWN
 gitlab_service_log_level: WARN
+# Null leaves GitLab's automatic Puma worker sizing in place.
+gitlab_service_puma_workers: null
+# Opt in only when trusted local Grafana needs GitLab's Prometheus.
+gitlab_service_prometheus_publish: false
+gitlab_service_prometheus_host_port: 19090
 
 # Enable login and automatic account provisioning from the central OpenLDAP
 # directory. The bind credentials must be supplied outside version control.

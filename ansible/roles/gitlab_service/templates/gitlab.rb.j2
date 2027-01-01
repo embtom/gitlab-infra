@@ -13,6 +13,16 @@ gitlab_rails['nginx']['ssl_certificate_key'] = '{{ gitlab_service_tls_container_
 # We supply our own PKI-issued cert/key, so don't let Chef manage the SSL dir.
 letsencrypt['enable'] = false
 
+{% if gitlab_service_prometheus_publish | bool %}
+# Reachable through the loopback-only host port and from the container network.
+prometheus['listen_address'] = '0.0.0.0:9090'
+{% endif %}
+
+{% if gitlab_service_puma_workers is not none %}
+# Override automatic Puma worker sizing for memory-constrained deployments.
+puma['worker_processes'] = {{ gitlab_service_puma_workers | int }}
+{% endif %}
+
 gitlab_rails['env'] = {
   'GITLAB_LOG_LEVEL' => '{{ gitlab_service_log_level }}'
 }

@@ -129,6 +129,21 @@ Set other values in `ansible/inventories/hosts.yml` or a file passed with
 [runner](ansible/roles/gitlab_runner/defaults/main.yml), and
 [PKI](ansible/roles/pki/defaults/main.yml).
 
+The configurator can set `gitlab_service_puma_workers` to limit Puma memory
+use; leave it blank for automatic sizing. Reducing the worker count can lower
+memory use but also reduces concurrent web throughput. It can also enable
+`gitlab_service_prometheus_publish` for trusted local monitoring. Prometheus
+is unauthenticated and reachable by host-local users and GitLab container
+network peers; enable it only on a trusted host and network. These settings
+can also be set in inventory or a `--vars` file. The configurator replaces
+`group_vars/all/config.yml`, so reapply other manual settings in that file
+after running it. Deploying the service restarts GitLab.
+
+For job-container DNS, set `gitlab_runner_job_dns_servers` to a list of resolver
+addresses. For example, `["127.0.0.1"]` works only if a DNS server is reachable
+on loopback from the job's network namespace. The runner service has a separate
+`gitlab_runner_dns_servers` setting. Test DNS from a CI job after deployment.
+
 ### Reverse proxy
 
 Configure the proxy separately. GitLab keeps an HTTPS backend on
