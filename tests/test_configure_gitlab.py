@@ -87,21 +87,47 @@ class ConfigureGitlabTests(unittest.TestCase):
             )
 
     def test_direct_mode_keeps_existing_urls_and_listener(self) -> None:
-        result, configuration = self.run_wizard(["n", "n"])
+        result, configuration = self.run_wizard(["n", "n", "", "n"])
         self.assertEqual(result, 0)
-        self.assertEqual(configuration, {"gitlab_service_ldap_enabled": False})
+        self.assertEqual(
+            configuration,
+            {
+                "gitlab_service_ldap_enabled": False,
+                "gitlab_service_prometheus_publish": False,
+            },
+        )
         assert configuration is not None
         gitlab, runner = self.render(configuration)
         self.assertIn("external_url 'https://backend.example.internal:8081/'", gitlab)
+        self.assertNotIn("puma['worker_processes']", gitlab)
         self.assertNotIn("gitlab_rails['nginx']['listen_port']", gitlab)
         self.assertIn(
             "registry_external_url 'https://backend.example.internal:5050'", gitlab
         )
         self.assertEqual(runner, "https://backend.example.internal:8081")
 
+    def test_puma_worker_count_can_be_configured(self) -> None:
+        for workers in (0, 2, 4):
+            with self.subTest(workers=workers):
+                result, configuration = self.run_wizard(["n", "n", str(workers), "y"])
+                self.assertEqual(result, 0)
+                assert configuration is not None
+                self.assertEqual(configuration["gitlab_service_puma_workers"], workers)
+                self.assertIs(configuration["gitlab_service_prometheus_publish"], True)
+                gitlab, _ = self.render(configuration)
+                self.assertIn(f"puma['worker_processes'] = {workers}", gitlab)
+                self.assertIn("prometheus['listen_address'] = '0.0.0.0:9090'", gitlab)
+
+    def test_invalid_puma_worker_count_does_not_write_configuration(self) -> None:
+        for workers in ("-1", "1.5", "invalid"):
+            with self.subTest(workers=workers):
+                result, configuration = self.run_wizard(["n", "n", workers])
+                self.assertEqual(result, 1)
+                self.assertIsNone(configuration)
+
     def test_proxy_mode_uses_public_url_and_direct_registry(self) -> None:
         result, configuration = self.run_wizard(
-            ["n", "y", "gitlab.example.internal"]
+            ["n", "y", "gitlab.example.internal", "", "n"]
         )
         self.assertEqual(result, 0)
         assert configuration is not None
@@ -132,7 +158,7 @@ class ConfigureGitlabTests(unittest.TestCase):
 
     def test_proxy_settings_coexist_with_ldap(self) -> None:
         result, configuration = self.run_wizard(
-            ["y", "ldap.example.internal", "y", "y", "gitlab.example.internal"],
+            ["y", "ldap.example.internal", "y", "y", "gitlab.example.internal", "", "n"],
             {"gitlab_service_ldap_bind_password": "test-password"},
         )
         self.assertEqual(result, 0)
@@ -156,6 +182,7 @@ class ConfigureGitlabTests(unittest.TestCase):
         for answers, expected_result in (
             (["n"], 0),
             (["y", "n", "y", "invalid/hostname"], 1),
+            (["y", "n", "n", "-1"], 1),
         ):
             with self.subTest(answers=answers), tempfile.TemporaryDirectory() as directory:
                 variables = Path(directory)

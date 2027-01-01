@@ -130,6 +130,14 @@ def main() -> int:
                 "{% if gitlab_service_external_web_port | int != 443 %}"
                 ":{{ gitlab_service_external_web_port }}{% endif %}"
             )
+        workers = input("Puma worker count (blank for automatic sizing): ").strip()
+        if workers:
+            if not re.fullmatch(r"\d+", workers):
+                raise ValueError("Puma worker count must be a non-negative integer.")
+            configuration["gitlab_service_puma_workers"] = int(workers)
+        configuration["gitlab_service_prometheus_publish"] = confirm(
+            "Publish Prometheus on host loopback for trusted local monitoring?"
+        )
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
