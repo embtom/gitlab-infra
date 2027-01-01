@@ -39,6 +39,14 @@ def parse_args() -> argparse.Namespace:
         help="YAML or JSON file with Ansible variable overrides",
     )
     parser.add_argument(
+        "--inventory", type=Path,
+        help="Ansible inventory file (default: this repository's inventory)",
+    )
+    parser.add_argument(
+        "--vault-file", type=Path,
+        help="Encrypted Ansible variables file to load in addition to --vars",
+    )
+    parser.add_argument(
         "-r",
         "--recreate",
         type=boolean,
@@ -85,10 +93,13 @@ def parse_args() -> argparse.Namespace:
 
     args = parser.parse_args()
 
-    if args.vars is not None:
-        args.vars = args.vars.expanduser().resolve()
-        if not args.vars.is_file():
-            parser.error("--vars must be a readable regular file")
+    for name in ("vars", "inventory", "vault_file"):
+        path = getattr(args, name)
+        if path is not None:
+            path = path.expanduser().resolve()
+            if not path.is_file() or not os.access(path, os.R_OK):
+                parser.error(f"--{name.replace('_', '-')} must be a readable regular file")
+            setattr(args, name, path)
 
     if args.provision_user and (
         not args.provision_email or not args.provision_password
@@ -164,25 +175,32 @@ def resolve_tags(args: argparse.Namespace) -> list[str]:
 def build_command(
     tags: list[str], limit: str, vars_file: Path, vault_file: Path,
     overrides: Path | None = None,
+    inventory: Path | None = None,
+    external_vault: Path | None = None,
 ) -> list[str]:
     requires_become = set(tags) != {"pki"}
 
     command = [
         "ansible-playbook",
         "--inventory",
-        "inventories/hosts.yml",
+        str(inventory) if inventory else "inventories/hosts.yml",
         "playbooks/gitlab_setup.yml",
         *(
             []
             if not requires_become or os.environ.get("GITLAB_INFRA_BECOME_PASSWORD")
             else ["--ask-become-pass"]
         ),
-        *(["--ask-vault-pass"] if vault_file.is_file() else []),
+        *(
+            ["--ask-vault-pass"]
+            if vault_file.is_file() and not os.environ.get("ANSIBLE_VAULT_PASSWORD_FILE")
+            else []
+        ),
         "--limit",
         limit,
         "--tags",
         ",".join(tags),
         *(["--extra-vars", f"@{overrides}"] if overrides else []),
+        *(["--extra-vars", f"@{external_vault}"] if external_vault else []),
         "--extra-vars",
         f"@{vars_file}",
     ]
@@ -202,7 +220,8 @@ def main() -> int:
 
     script_dir = Path(__file__).resolve().parent
     ansible_dir = script_dir.parent / "ansible"
-    vault_file = ansible_dir / "inventories/group_vars/all/vault.yml"
+    inventory = args.inventory or ansible_dir / "inventories/hosts.yml"
+    vault_file = args.vault_file or inventory.parent / "group_vars/all/vault.yml"
 
     result = subprocess.run(
         ["git", "-C", str(script_dir), "tag", "--list"],
@@ -243,7 +262,9 @@ def main() -> int:
         json.dump(extra_vars, vars_file)
 
     try:
-        command = build_command(tags, limit, vars_path, vault_file, args.vars)
+        command = build_command(
+            tags, limit, vars_path, vault_file, args.vars, args.inventory, args.vault_file
+        )
 
         try:
             return subprocess.run(
