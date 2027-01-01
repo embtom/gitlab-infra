@@ -87,7 +87,7 @@ class ConfigureGitlabTests(unittest.TestCase):
             )
 
     def test_direct_mode_keeps_existing_urls_and_listener(self) -> None:
-        result, configuration = self.run_wizard(["n", "n", "", "n"])
+        result, configuration = self.run_wizard(["n", "n", "", "n", ""])
         self.assertEqual(result, 0)
         self.assertEqual(
             configuration,
@@ -109,7 +109,7 @@ class ConfigureGitlabTests(unittest.TestCase):
     def test_puma_worker_count_can_be_configured(self) -> None:
         for workers in (0, 2, 4):
             with self.subTest(workers=workers):
-                result, configuration = self.run_wizard(["n", "n", str(workers), "y"])
+                result, configuration = self.run_wizard(["n", "n", str(workers), "y", ""])
                 self.assertEqual(result, 0)
                 assert configuration is not None
                 self.assertEqual(configuration["gitlab_service_puma_workers"], workers)
@@ -127,7 +127,7 @@ class ConfigureGitlabTests(unittest.TestCase):
 
     def test_proxy_mode_uses_public_url_and_direct_registry(self) -> None:
         result, configuration = self.run_wizard(
-            ["n", "y", "gitlab.example.internal", "", "n"]
+            ["n", "y", "gitlab.example.internal", "", "n", ""]
         )
         self.assertEqual(result, 0)
         assert configuration is not None
@@ -158,7 +158,7 @@ class ConfigureGitlabTests(unittest.TestCase):
 
     def test_proxy_settings_coexist_with_ldap(self) -> None:
         result, configuration = self.run_wizard(
-            ["y", "ldap.example.internal", "y", "y", "gitlab.example.internal", "", "n"],
+            ["y", "ldap.example.internal", "y", "y", "gitlab.example.internal", "", "n", ""],
             {"gitlab_service_ldap_bind_password": "test-password"},
         )
         self.assertEqual(result, 0)
@@ -167,6 +167,25 @@ class ConfigureGitlabTests(unittest.TestCase):
         self.assertEqual(configuration["gitlab_service_ldap_host"], "ldap.example.internal")
         self.assertEqual(configuration["gitlab_service_ldap_host_address"], "host-gateway")
         self.assertEqual(configuration["gitlab_service_external_host"], "gitlab.example.internal")
+
+    def test_job_dns_servers_can_be_configured(self) -> None:
+        result, configuration = self.run_wizard(
+            ["n", "n", "", "n", " 192.0.2.1, 2001:db8::1 "]
+        )
+        self.assertEqual(result, 0)
+        assert configuration is not None
+        self.assertEqual(
+            configuration["gitlab_runner_job_dns_servers"],
+            ["192.0.2.1", "2001:db8::1"],
+        )
+        self.assertNotIn("gitlab_runner_dns_servers", configuration)
+
+    def test_invalid_job_dns_servers_do_not_write_configuration(self) -> None:
+        for servers in ("dns.example.com", "192.0.2.1,", "192.0.2.999"):
+            with self.subTest(servers=servers):
+                result, configuration = self.run_wizard(["n", "n", "", "n", servers])
+                self.assertEqual(result, 1)
+                self.assertIsNone(configuration)
 
     def test_invalid_proxy_hostname_does_not_write_configuration(self) -> None:
         for hostname in (
@@ -183,6 +202,7 @@ class ConfigureGitlabTests(unittest.TestCase):
             (["n"], 0),
             (["y", "n", "y", "invalid/hostname"], 1),
             (["y", "n", "n", "-1"], 1),
+            (["y", "n", "n", "", "n", "invalid"], 1),
         ):
             with self.subTest(answers=answers), tempfile.TemporaryDirectory() as directory:
                 variables = Path(directory)

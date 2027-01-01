@@ -2,6 +2,7 @@
 """Interactively configure local GitLab settings and secrets."""
 
 import getpass
+import ipaddress
 import json
 import re
 import shutil
@@ -138,6 +139,17 @@ def main() -> int:
         configuration["gitlab_service_prometheus_publish"] = confirm(
             "Publish Prometheus on host loopback for trusted local monitoring?"
         )
+        dns_input = input(
+            "Job DNS server IPs, comma-separated (blank to inherit runner DNS): "
+        ).strip()
+        if dns_input:
+            dns_servers = [server.strip() for server in dns_input.split(",")]
+            for server in dns_servers:
+                try:
+                    ipaddress.ip_address(server)
+                except ValueError as error:
+                    raise ValueError(f"Invalid job DNS server IP address: {server!r}") from error
+            configuration["gitlab_runner_job_dns_servers"] = dns_servers
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
