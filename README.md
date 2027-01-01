@@ -139,10 +139,13 @@ can also be set in inventory or a `--vars` file. The configurator replaces
 `group_vars/all/config.yml`, so reapply other manual settings in that file
 after running it. Deploying the service restarts GitLab.
 
-For job-container DNS, set `gitlab_runner_job_dns_servers` to a list of resolver
-addresses. For example, `["127.0.0.1"]` works only if a DNS server is reachable
-on loopback from the job's network namespace. The runner service has a separate
-`gitlab_runner_dns_servers` setting. Test DNS from a CI job after deployment.
+For job-container DNS, the configurator accepts comma-separated resolver IP
+addresses for `gitlab_runner_job_dns_servers`. Leave it blank to inherit
+`gitlab_runner_dns_servers`, which defaults to an empty list and Podman's DNS
+configuration. For example, `127.0.0.1` works only if a DNS server is reachable
+on loopback from the job's network namespace. The runner service's separate
+`gitlab_runner_dns_servers` setting can be set in inventory or a `--vars` file.
+Test DNS from a CI job after deploying the runner.
 
 ### Reverse proxy
 
